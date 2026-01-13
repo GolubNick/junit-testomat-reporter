@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'checkstyle'
+    id 'pmd'
+    id 'com.diffplug.spotless' version "6.25.0"
+}
+
+group = 'io.testomat.junit'
+version = '2.5'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform('org.junit:junit-bom:5.14.2')
+    compileOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    testRuntimeOnly 'ch.qos.logback:logback-classic:1.5.24'
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.20'
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.6'
+    implementation 'tools.jackson.core:jackson-databind:3.0.3'
+    implementation 'com.typesafe:config:1.4.3'
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.14.2")
+    testImplementation("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mockito:mockito-core:5.21.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.21.0")
+}
+
+shadowJar {
+    mergeServiceFiles()
+}
+
+checkstyle {
+    toolVersion = "10.23.0"
+    configFile = file("config/checkstyle/google-checkstyle.xml")
+    ignoreFailures = false
+}
+
+pmd {
+    toolVersion = "7.12.0"
+    consoleOutput = true
+    ruleSetFiles = files("config/pmd/pmd-ruleset.xml")
+    ignoreFailures = false
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+        target("src/**/*.java")
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion("17")
+    targetCompatibility = JavaVersion.toVersion("17")
+}
